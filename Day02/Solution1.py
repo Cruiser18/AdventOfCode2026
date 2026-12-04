@@ -1,23 +1,32 @@
 solutionDictionary = { }
 
-# Read file testData
-with open("testWaypoints.txt", "r") as file:
-    testWaypoints = file.read()
+with open("program.txt", "r") as file:
+    program = list(file.read())
 
-with open("testProgram.txt", "r") as file:
-    testProgram = list(file.read())
+print(program)
 
-print(testWaypoints)
-print(testProgram)
+def createString(length):
+    output = ""
+    while len(output) < length :
+        output = output + "roygbv"
+    return output
 
-newIndex = 1
-indexList = []
+#input: roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
+def getBaseString(current, index):
+    return current[index:] + "roygbvroygbv"
 
-for n in testProgram:
+remainingWaypoints = getBaseString("roygbvroygbv",0)
+indexList = [ ]
+
+for n in program:
     #find first index of n in testwaypoints
-    index = testWaypoints.find(n, newIndex)
+    print(remainingWaypoints)
+    print("Waypoint: ", n)
+    index = remainingWaypoints.find(n,1)
+    print("Index: ", index)
+    remainingWaypoints = getBaseString(remainingWaypoints,index)
     #saveIndex to list for later use
     indexList.append(index)
-    newIndex = index + 1
 
-print(indexList)
+print(sum(indexList))
+# Should be 1, 3, 6, 1, 5
