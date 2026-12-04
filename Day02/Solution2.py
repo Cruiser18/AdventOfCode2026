@@ -1,20 +1,55 @@
 solutionDictionary = { }
 
-# Read file testData
-with open("data.txt", "r") as file:
-    testData = file.read()
+with open("program.txt", "r") as file:
+    program = list(file.read())
 
-for n in testData.splitlines():
-    if n in solutionDictionary:
-        solutionDictionary[n] += 1
+# Add each character to a dictionary with its occurrence count
+for char in program:
+    if char in solutionDictionary:
+        solutionDictionary[char] += 1
     else:
-        solutionDictionary[n] = 1
+        solutionDictionary[char] = 1
 
-solutionDictionary = dict(sorted(solutionDictionary.items(), key=lambda item: item[1], reverse=True))
+#define function that removes character from solutionDictionary
+def removeCharacterFromSolutionDictionary(letter):
+    if letter in solutionDictionary:
+        del solutionDictionary[letter]
 
-#take bottom 3 values of solutionDictionary
-solutionDictionary = dict(list(solutionDictionary.items())[-3:])
+#foreach occurence of r in solutionDictionary, add 6 to the distance
 
-solution = int(list(solutionDictionary.keys())[0]) * int(list(solutionDictionary.keys())[1]) * int(list(solutionDictionary.keys())[2])
+distance = 0
 
-print(solution)
+#define function that given a string and a letter returns the index of the first occurrence of that letter
+def getFirstIndex(currentLetter, letter):
+    baseString = "roygbvroygbv"
+    # Reduce the string to start from the index of current
+    startIndex = baseString.find(currentLetter)
+    substring = baseString[startIndex:]
+    return substring.find(letter)
+
+currentLetter = "r"
+
+#while there are still letters in solutionDictionary
+while solutionDictionary:
+    if currentLetter in solutionDictionary:
+        distance += solutionDictionary[currentLetter] * 6
+    removeCharacterFromSolutionDictionary(currentLetter)
+    maxIndex = -1
+    for letter in solutionDictionary:
+        index = getFirstIndex(currentLetter, letter)
+        if index > maxIndex:
+            maxIndex = index
+            competingLetter = letter
+    currentLetter = competingLetter
+    # Reduce the found letter by one in SolutionDictionary
+    if currentLetter in solutionDictionary:
+        solutionDictionary[currentLetter] -= 1
+        if solutionDictionary[currentLetter] == 0:
+            removeCharacterFromSolutionDictionary(currentLetter)
+    # Don't add maxIndex if it's -1
+    if maxIndex != -1:
+        distance += maxIndex
+
+print(distance)
+
+print(getFirstIndex("r", "b"))
