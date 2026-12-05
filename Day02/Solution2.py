@@ -15,8 +15,6 @@ def removeCharacterFromSolutionDictionary(letter):
     if letter in solutionDictionary:
         del solutionDictionary[letter]
 
-#foreach occurence of r in solutionDictionary, add 6 to the distance
-
 distance = 0
 
 #define function that given a string and a letter returns the index of the first occurrence of that letter
