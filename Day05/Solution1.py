@@ -1,6 +1,6 @@
 from math import floor
 
-with open("testInput.txt", "r") as file:
+with open("input.txt", "r") as file:
     data = file.read()
 
 instructions = data.split(" ")
@@ -34,19 +34,20 @@ def ApplyInstruction(input, currentScreenValue):
         case _:
             return currentScreenValue
 
+sumList = []
+
 def GetAllPermutations(instructions, depth):
     from itertools import permutations
     permutations = list(permutations(instructions, depth))
     return permutations
 
-sum = 0
-
-perm1 = GetAllPermutations(instructions, 1)
-perm2 = GetAllPermutations(instructions, 2)
-perm3 = GetAllPermutations(instructions, 3)
+from itertools import product
+perm1 = list(product(instructions, repeat=1))
+perm2 = list(product(instructions, repeat=2))
+perm3 = list(product(instructions, repeat=3))
 
 def RunPermutations(permutations):
-    innerSum = 0
+    resultList = []
     for perm in permutations:
         currentScreenValue = "0"
         print(perm)
@@ -54,11 +55,18 @@ def RunPermutations(permutations):
             instruction = instruction.strip("[").strip("]")
             currentScreenValue = ApplyInstruction(instruction, currentScreenValue)
         print(f"Current screen value after applying {perm}: {currentScreenValue}")
-        innerSum += int(currentScreenValue)
-    return innerSum
+        resultList.append(int(currentScreenValue))
+    return resultList
 
-sum += RunPermutations(perm1)
-sum += RunPermutations(perm2)
-sum += RunPermutations(perm3)
+sumList.extend(RunPermutations(perm1))
+sumList.extend(RunPermutations(perm2))
+sumList.extend(RunPermutations(perm3))
 
-print(f"Sum of all numbers in the instructions: {sum}")
+#print(perm2)
+#print(type(sumList))
+sumList = list(set(sumList))
+
+for item in sumList:
+    print(f"Sum of all numbers in the instructions: {item}")
+
+print(f"Total unique sums: {sum(sumList)}")

@@ -34,7 +34,7 @@ def ApplyInstruction(input, currentScreenValue):
         case _:
             return currentScreenValue
 
-sum = 0
+sumList = []
 
 def GetAllPermutations(instructions, depth):
     from itertools import permutations
@@ -47,7 +47,7 @@ perm2 = list(product(instructions, repeat=2))
 perm3 = list(product(instructions, repeat=3))
 
 def RunPermutations(permutations):
-    sum = 0
+    resultList = []
     for perm in permutations:
         currentScreenValue = "0"
         print(perm)
@@ -55,16 +55,18 @@ def RunPermutations(permutations):
             instruction = instruction.strip("[").strip("]")
             currentScreenValue = ApplyInstruction(instruction, currentScreenValue)
         print(f"Current screen value after applying {perm}: {currentScreenValue}")
-        sum += int(currentScreenValue)
-    return sum
+        resultList.append(int(currentScreenValue))
+    return resultList
 
-sum += RunPermutations(perm1)
-sum += RunPermutations(perm2)
-sum += RunPermutations(perm3)
+sumList.extend(RunPermutations(perm1))
+sumList.extend(RunPermutations(perm2))
+sumList.extend(RunPermutations(perm3))
 
 #print(perm2)
+#print(type(sumList))
+sumList = list(set(sumList))
 
-print(f"Sum of all numbers in the instructions: {sum}")
+for item in sumList:
+    print(f"Sum of all numbers in the instructions: {item}")
 
-
-print(list(product(instructions, repeat=1)))
+print(f"Total unique sums: {sum(sumList)}")
