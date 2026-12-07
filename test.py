@@ -1,9 +1,15 @@
-testDict = {}
+testInput = "y??"
 
-testDict[(1, 2)] = True
-testDict[(1, 3)] = False
+def GetAllPermutations(input):
+    colors = ["r", "o", "y", "g", "b", "v"]
+    from itertools import product
+    permutations = []
+    question_marks_count = input.count("?")
+    for replacement in product(colors, repeat=question_marks_count):
+        temp_line = input
+        for color in replacement:
+            temp_line = temp_line.replace("?", color, 1)
+        permutations.append(temp_line)
+    return permutations
 
-print((1, 5) in testDict)
-
-print(testDict[(1, 2)])
-print(testDict[(1, 3)])
+print(GetAllPermutations(testInput))
