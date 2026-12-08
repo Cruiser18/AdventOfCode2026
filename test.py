@@ -1,6 +1,4 @@
-seen = set()
+nodesBetween = {'SHOVEL': ('F', 'C'), 'D': ('E', 'B')}
 
-seen.add("test")
-result = "test" in seen
-
-print(result)  # Output: None
+if "D" in nodesBetween:
+    print("Node D is between:", nodesBetween["D"])
