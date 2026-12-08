@@ -1,12 +1,12 @@
 from math import floor
 
-with open("input.txt", "r") as file:
+with open("testInput.txt", "r") as file:
     data = file.read()
 
 instructions = data.split(" ")
 
 def ApplyInstruction(input, currentScreenValue):
-    print(f"Applying instruction: {input} to currentScreenValue: {currentScreenValue}")
+    #print(f"Applying instruction: {input} to currentScreenValue: {currentScreenValue}")
     match input:
         case _ if input.isdigit():
             return (currentScreenValue+input)
@@ -45,22 +45,38 @@ from itertools import product
 perm1 = list(product(instructions, repeat=1))
 perm2 = list(product(instructions, repeat=2))
 perm3 = list(product(instructions, repeat=3))
+perm4 = list(product(instructions, repeat=4))
+perm5 = list(product(instructions, repeat=5))
+perm6 = list(product(instructions, repeat=6))
+perm7 = list(product(instructions, repeat=7))
+perm8 = list(product(instructions, repeat=8))
+perm9 = list(product(instructions, repeat=9))
+perm10 = list(product(instructions, repeat=10))
 
 def RunPermutations(permutations):
     resultList = []
     for perm in permutations:
         currentScreenValue = "0"
-        print(perm)
+        #print(perm)
         for instruction in perm:
             instruction = instruction.strip("[").strip("]")
-            currentScreenValue = ApplyInstruction(instruction, currentScreenValue)
-        print(f"Current screen value after applying {perm}: {currentScreenValue}")
+            newValue = ApplyInstruction(instruction, currentScreenValue)
+            if int(newValue) < 10000:
+                currentScreenValue = newValue
+        #print(f"Current screen value after applying {perm}: {currentScreenValue}")
         resultList.append(int(currentScreenValue))
     return resultList
 
 sumList.extend(RunPermutations(perm1))
 sumList.extend(RunPermutations(perm2))
 sumList.extend(RunPermutations(perm3))
+sumList.extend(RunPermutations(perm4))
+sumList.extend(RunPermutations(perm5))
+sumList.extend(RunPermutations(perm6))
+sumList.extend(RunPermutations(perm7))
+sumList.extend(RunPermutations(perm8))
+sumList.extend(RunPermutations(perm9))
+sumList.extend(RunPermutations(perm10))
 
 #print(perm2)
 #print(type(sumList))
