@@ -1,4 +1,4 @@
-with open("input.txt", "r") as file:
+with open("testInput.txt", "r") as file:
     data = file.read()
 
 instructions = data.splitlines()

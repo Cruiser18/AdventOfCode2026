@@ -1,4 +1,7 @@
-nodesBetween = {'SHOVEL': ('F', 'C'), 'D': ('E', 'B')}
+extendedSeed = "abcde"
 
-if "D" in nodesBetween:
-    print("Node D is between:", nodesBetween["D"])
+counter = 0
+
+letters = extendedSeed[counter:counter + counter + 1]
+
+print(letters)
