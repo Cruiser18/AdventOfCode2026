@@ -89,6 +89,7 @@ def checkDown(grid, row, col):
     else:
         return False
 
+
 def RepairGrid(grid):
     # Go over each row and column while rembering the index of the row and column.
     # Fix corners first
@@ -104,36 +105,129 @@ def RepairGrid(grid):
     # Go over each row and column while rembering the index of the row and column.
     gridChanged = True
 
+    def getCellsOnAllSides(grid, row, col):
+        left = grid[row][col - 1] if col - 1 >= 0 else None
+        right = grid[row][col + 1] if col + 1 < len(grid[row]) else None
+        up = grid[row - 1][col] if row - 1 >= 0 else None
+        down = grid[row + 1][col] if row + 1 < len(grid) else None
+        print(f"Cell at ({row}, {col}) has neighbors: left={left}, right={right}, up={up}, down={down}")
+        return left, right, up, down
+
+    stopCounter = 0
+
     while gridChanged:
         gridChanged = False
         for row in range(len(grid)):
             for col in range(len(grid[row])):
                 if grid[row][col] == "#":
-                    gridAndChanged = checkValidConnectionAndUpdateGrid(grid, row, col)
-                    grid = gridAndChanged[0]
-                    gridChanged = gridAndChanged[1]
-
-                if grid[row][col] == ".":
-                    print(f"Checking cell at ({row}, {col}) for possible connections.")
-                    #print(f"Cell to the left: {grid[row][col-1] if col - 1 >= 0 else 'N/A'}")
-                    if col - 1 >= 0 and col + 1 < len(grid[row]):
-                        canLeftAndRight = checkValidConnectionLeftAndRight([grid[row][col-1], grid[row][col+1]])
-                        print(f"Can connect left and right: {canLeftAndRight}")
-                        if canLeftAndRight:
+                    # Checking left side for valid connectors
+                    if col - 1 >= 0 and grid[row][col - 1] is not None:
+                        upIsValidConnector = checkUp(grid, row - 1, col)
+                        downIsValidConnector = checkDown(grid, row + 1, col)
+                        leftIsValidConnector = checkLeft(grid, row, col - 1)
+                        print(f"Cell at ({row}, {col}) has left neighbor {grid[row][col - 1]} with valid connections: up={upIsValidConnector}, down={downIsValidConnector}, left={leftIsValidConnector}")
+                        if sum([upIsValidConnector, downIsValidConnector, leftIsValidConnector]) == 2:
+                            if leftIsValidConnector and downIsValidConnector:
+                                grid[row][col - 1] = "7"
+                                gridChanged = True
+                            elif leftIsValidConnector and upIsValidConnector:
+                                grid[row][col - 1] = "J"
+                                gridChanged = True
+                            elif downIsValidConnector and upIsValidConnector:
+                                grid[row][col - 1] = "|"
+                                gridChanged = True
+                    
+                    if col + 1 < len(grid[row]) and grid[row][col + 1] is not None:
+                        upIsValidConnector = checkUp(grid, row - 1, col)
+                        downIsValidConnector = checkDown(grid, row + 1, col)
+                        rightIsValidConnector = checkRight(grid, row, col + 1)
+                        print(f"Cell at ({row}, {col}) has right neighbor {grid[row][col + 1]} with valid connections: up={upIsValidConnector}, down={downIsValidConnector}, right={rightIsValidConnector}")
+                        if sum([upIsValidConnector, downIsValidConnector, rightIsValidConnector]) == 2:
+                            if rightIsValidConnector and downIsValidConnector:
+                                grid[row][col + 1] = "F"
+                                gridChanged = True
+                            elif rightIsValidConnector and upIsValidConnector:
+                                grid[row][col + 1] = "L"
+                                gridChanged = True
+                            elif downIsValidConnector and upIsValidConnector:
+                                grid[row][col + 1] = "|"
+                                gridChanged = True
+                    #Check cell above for valid connectors
+                    if row - 1 >= 0 and grid[row - 1][col] is not None:
+                        leftIsValidConnector = checkLeft(grid, row, col - 1)
+                        rightIsValidConnector = checkRight(grid, row, col + 1)
+                        upIsValidConnector = checkUp(grid, row - 1, col)
+                        print(f"Cell at ({row}, {col}) has upper neighbor {grid[row - 1][col]} with valid connections: left={leftIsValidConnector}, right={rightIsValidConnector}, up={upIsValidConnector}")
+                        if sum([leftIsValidConnector, rightIsValidConnector, upIsValidConnector]) == 2:
+                            if leftIsValidConnector and upIsValidConnector:
+                                grid[row - 1][col] = "J"
+                                gridChanged = True
+                            elif rightIsValidConnector and upIsValidConnector:
+                                grid[row - 1][col] = "L"
+                                gridChanged = True
+                            elif leftIsValidConnector and rightIsValidConnector:
+                                grid[row - 1][col] = "-"
+                                gridChanged = True
+                    #Check cell below for valid connectors
+                    if row + 1 < len(grid) and grid[row + 1][col] is not None:
+                        leftIsValidConnector = checkLeft(grid, row, col - 1)
+                        rightIsValidConnector = checkRight(grid, row, col + 1)
+                        downIsValidConnector = checkDown(grid, row + 1, col)
+                        print(f"Cell at ({row}, {col}) has lower neighbor {grid[row + 1][col]} with valid connections: left={leftIsValidConnector}, right={rightIsValidConnector}, down={downIsValidConnector}")
+                        if sum([leftIsValidConnector, rightIsValidConnector, downIsValidConnector]) == 2:
+                            if leftIsValidConnector and downIsValidConnector:
+                                grid[row + 1][col] = "7"
+                                gridChanged = True
+                            elif rightIsValidConnector and downIsValidConnector:
+                                grid[row + 1][col] = "F"
+                                gridChanged = True
+                            elif leftIsValidConnector and rightIsValidConnector:
+                                grid[row + 1][col] = "-"
+                                gridChanged = True
+                elif grid[row][col] == ".":
+                    leftIsValidConnector = checkLeft(grid, row, col)
+                    rightIsValidConnector = checkRight(grid, row, col)
+                    downIsValidConnector = checkDown(grid, row, col)
+                    upIsValidConnector = checkUp(grid, row, col)
+                    print(f"Cell at ({row}, {col}) has valid connections: left={leftIsValidConnector}, right={rightIsValidConnector}, down={downIsValidConnector}, up={upIsValidConnector}")
+                    # If there are only 2 connectors, then where one is just a . then a - or | can be placed
+                    # If there are 3 or 4 connectors, but only two of them are not . then priority is on the not .
+                    if sum([leftIsValidConnector, rightIsValidConnector, downIsValidConnector, upIsValidConnector]) == 2:
+                        if leftIsValidConnector and rightIsValidConnector:
+                            if grid[row][col-1] in ["F", "L", "-", "."] and grid[row][col+1] in ["J", "7", "-"] or grid[row][col-1] in ["F", "L", "-"] and grid[row][col+1] in ["J", "7", "-", "."]:
+                                grid[row][col] = "-"
+                                gridChanged = True
+                        elif upIsValidConnector and downIsValidConnector:
+                            print(f"Cell at ({row}, {col}) has valid vertical connections: up={upIsValidConnector}, down={downIsValidConnector}")
+                            print(grid[row-1][col], grid[row+1][col])
+                            if grid[row-1][col] in ["F", "7", "|", "."] and grid[row+1][col] in ["J", "L", "|"] or grid[row-1][col] in ["F", "7", "|"] and grid[row+1][col] in ["J", "L", "|", "."]:
+                                grid[row][col] = "|"
+                                gridChanged = True
+                        if leftIsValidConnector and downIsValidConnector:
+                            grid[row][col] = "7"
+                            gridChanged = True
+                        elif leftIsValidConnector and upIsValidConnector:
+                            grid[row][col] = "J"
+                            gridChanged = True
+                        elif rightIsValidConnector and downIsValidConnector:
+                            grid[row][col] = "F"
+                            gridChanged = True
+                        elif rightIsValidConnector and upIsValidConnector:
+                            grid[row][col] = "L"
+                            gridChanged = True
+                    elif sum([leftIsValidConnector, rightIsValidConnector, downIsValidConnector, upIsValidConnector]) == 3:
+                        if leftIsValidConnector and rightIsValidConnector and grid[row][col-1] in ["F", "L", "-"] and grid[row][col+1] in ["J", "7", "-"]:
                             grid[row][col] = "-"
                             gridChanged = True
-                    if row - 1 >= 0 and row + 1 < len(grid):
-                        canUpAndDown = checkValidConnectionUpAndDown([grid[row-1][col], grid[row+1][col]])
-                        print(f"Can connect up and down: {canUpAndDown}")
-                        if canUpAndDown:
+                        elif upIsValidConnector and downIsValidConnector and grid[row-1][col] in ["F", "7", "|"] and grid[row+1][col] in ["J", "L", "|"]:
                             grid[row][col] = "|"
                             gridChanged = True
-                    gridAndChanged = checkValidConnectionAndUpdateGrid(grid, row, col)
-                    grid = gridAndChanged[0]
-                    gridChanged = gridAndChanged[1]
         print("\n")
         for row in grid:
             print("".join(row))
+        if stopCounter == 10:
+            break
+        #stopCounter += 1
 
     return grid
 
@@ -252,8 +346,4 @@ def checkValidConnectionUpAndDown(rows):
 
 repairedGrid = RepairGrid(grid)
 print(PrintTimeCalculator(repairedGrid))
-# Print with splitlines
-for row in repairedGrid:
-    print("".join(row))
-
 
